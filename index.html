@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FULFILLMENT GYM</title>
+    <style>
+        :root {
+            --bg-main: #000000;
+            --bg-card: #1c1c1e;
+            --bg-hover: #2c2c2e;
+            --text-main: #ffffff;
+            --text-sub: #8e8e93;
+            --neon: #30d158;
+            --neon-dim: rgba(48, 209, 88, 0.15);
+            --border-color: #38383a;
+            --partial: #ff9f0a;
+        }
+
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", sans-serif; 
+            margin: 0; padding: 0; 
+            background-color: var(--bg-main); 
+            color: var(--text-main); 
+            -webkit-font-smoothing: antialiased;
+        }
+        
+        .container { max-width: 500px; margin: 0 auto; padding: 20px; padding-top: 30px;}
+        
+        .page { display: none; }
+        .page.active { display: block; }
+
+        .app-header { text-align: center; margin-bottom: 25px; padding-bottom: 20px; border-bottom: 1px solid var(--border-color); position: relative;}
+        
+        .logo-wrapper { display: inline-block; }
+        .logo { font-size: 2rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: var(--text-main); margin: 0; line-height: 1.1; }
+        .logo span { color: var(--neon); }
+        .logo-sub { font-size: 0.6rem; letter-spacing: 4px; color: var(--text-sub); text-transform: uppercase; margin-top: 6px; font-weight: 600; }
+
+        .branch-info { font-size: 0.75rem; color: var(--text-sub); margin-top: 10px; font-weight: 500; letter-spacing: 1px;}
+        .member-badge { display: inline-block; background: var(--neon-dim); color: var(--neon); padding: 4px 12px; border-radius: 20px; font-size: 0.7rem; font-weight: 600; margin-top: 8px; border: 1px solid rgba(48, 209, 88, 0.3); }
+
+        .nav-btn-container { display: flex; gap: 10px; margin-bottom: 20px; }
+        .nav-btn { flex: 1; background: var(--bg-card); color: var(--text-sub); border: 1px solid var(--border-color); padding: 12px; border-radius: 12px; font-weight: 600; font-size: 0.9rem; cursor: pointer; transition: all 0.2s; text-align: center;}
+        .nav-btn.active { background: var(--neon); color: #000; border-color: var(--neon); font-weight: 700; }
+
+        .card { background: var(--bg-card); padding: 20px; border-radius: 20px; box-shadow: 0 4px 24px rgba(0,0,0,0.5); margin-bottom: 20px; border: 1px solid var(--border-color); }
+        .card-title { font-size: 1.05rem; font-weight: 700; color: var(--text-main); margin-top: 0; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; margin-bottom: 15px; display: flex; justify-content: space-between; align-items: flex-end; letter-spacing: 0.5px;}
+        .card-title span { font-size: 0.8rem; color: var(--neon); font-weight: 500; }
+        
+        .exercise-item { margin-bottom: 16px; background: #2c2c2e; padding: 14px; border-radius: 14px; }
+        .exercise-header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .exercise-name { font-weight: 600; font-size: 0.95rem; color: var(--text-main); }
+        .change-item-btn { background: #3a3a3c; color: var(--neon); border: 1px solid rgba(48,209,88,0.3); padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; font-weight: 600; cursor: pointer; }
+        .change-item-btn:hover { background: var(--neon); color: #000; }
+
+        .set-row { display: flex; align-items: center; margin-bottom: 8px; gap: 10px; }
+        .set-row:last-child { margin-bottom: 0; }
+        
+        .set-checkbox { flex: 1; display: flex; align-items: center; justify-content: center; background: #3a3a3c; padding: 10px 0; border-radius: 10px; cursor: pointer; font-size: 0.9rem; font-weight: 600; color: var(--text-sub); transition: all 0.2s ease; margin: 0; user-select: none; }
+        .set-checkbox input { display: none; } 
+        .set-checkbox.completed { background: var(--neon); color: #000; font-weight: 700; box-shadow: 0 2px 10px rgba(48, 209, 88, 0.3); }
+        
+        .reps-select { width: 90px; padding: 9px; border-radius: 10px; border: none; background: #3a3a3c; font-size: 0.95rem; color: var(--text-main); outline: none; font-weight: 600; text-align: center; }
+
+        .calendar-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; font-weight: 600; font-size: 1.05rem;}
+        .calendar-btn { background: #3a3a3c; color: var(--text-main); border: none; padding: 10px 16px; border-radius: 10px; cursor: pointer; font-weight: 600;}
+        .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; }
+        .cal-day-name { font-size: 0.75rem; color: var(--text-sub); padding-bottom: 5px; font-weight: 600;}
+        
+        .cal-day { padding: 6px 0; border-radius: 10px; background: #2c2c2e; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 52px;}
+        .cal-date { font-size: 0.9rem; font-weight: 600; color: var(--text-main);}
+        .cal-label { font-size: 0.55rem; color: var(--text-sub); margin-top: 3px; white-space: nowrap; transform: scale(0.9); font-weight: 500;}
+        
+        .cal-day.has-record-perfect { background: var(--neon-dim); border: 1px solid rgba(48, 209, 88, 0.4); } 
+        .cal-day.has-record-perfect .cal-date { color: var(--neon); }
+        .cal-day.has-record-perfect .cal-label { color: var(--neon); }
+        
+        .cal-day.has-record-partial { background: rgba(255, 159, 10, 0.15); border: 1px solid rgba(255, 159, 10, 0.4); } 
+        .cal-day.has-record-partial .cal-date { color: var(--partial); }
+        .cal-day.has-record-partial .cal-label { color: var(--partial); }
+        
+        .cal-day.today { border: 2px solid var(--text-main); }
+        .cal-day.empty { background: transparent; cursor: default; }
+
+        .legend { display: flex; gap: 15px; justify-content: center; font-size: 0.75rem; margin-top: 15px; color: var(--text-sub);}
+        .legend-item { display: flex; align-items: center; gap: 6px; font-weight: 500;}
+        .legend-color { width: 10px; height: 10px; border-radius: 3px; }
+        .bg-perfect { background: var(--neon); }
+        .bg-partial { background: var(--partial); }
+
+        #record-detail { display: none; margin-top: 20px; padding: 15px; background: #2c2c2e; border-radius: 12px; border-left: 4px solid var(--neon); font-size: 0.9rem; color: var(--text-main);}
+        
+        button { padding: 14px; font-size: 0.95rem; font-weight: 600; border: none; border-radius: 12px; cursor: pointer; color: #fff; }
+        .btn-reset { background-color: #3a3a3c; color: var(--text-main); flex: 1; }
+        .btn-save { background-color: var(--neon); color: #000; width: 100%; margin-top: 15px; font-size: 1rem; font-weight: 700; padding: 16px; border-radius: 14px; box-shadow: 0 4px 15px rgba(48, 209, 88, 0.3);}
+
+        /* タイマー用ボタン */
+        .time-btn { flex: 1 1 40%; background: var(--bg-hover); border: 1px solid var(--neon); color: var(--neon); font-size: 1rem; padding: 16px 0; border-radius: 10px; font-weight: bold; transition: 0.1s; }
+        .time-btn:active { background: var(--neon); color: #000; }
+
+        /* 辞書ページ */
+        .dict-card { background: #2c2c2e; padding: 14px; border-radius: 12px; margin-bottom: 12px; border: 1px solid var(--border-color); cursor: pointer; transition: 0.2s;}
+        .dict-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+        .dict-name { font-weight: 700; font-size: 0.95rem; color: var(--text-main); display: flex; align-items: center; gap: 8px;}
+        .dict-icon { font-size: 1.2rem; }
+        .dict-tag { background: var(--neon-dim); color: var(--neon); padding: 2px 8px; border-radius: 6px; font-size: 0.7rem; font-weight: 600; border: 1px solid rgba(48,209,88,0.3); }
+        .dict-info { font-size: 0.8rem; color: var(--text-sub); display: flex; gap: 15px; }
+        .dict-card:hover { border-color: var(--neon); background: #3a3a3c; }
+
+        /* データ移行ボタン */
+        .btn-backup { background: #3a3a3c; color: var(--text-main); width: 100%; margin-top: 10px; border: 1px solid var(--border-color); font-weight: 600; font-size: 0.85rem;}
+        .btn-backup:hover { border-color: var(--neon); }
+
+        /* モーダルウィンドウ */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); display: none; justify-content: center; align-items: center; z-index: 1000; padding: 15px; box-sizing: border-box; }
+        .modal-content { background: var(--bg-card); width: 100%; max-width: 450px; border-radius: 20px; padding: 25px 20px; border: 1px solid var(--border-color); max-height: 85vh; display: flex; flex-direction: column; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; }
+        .modal-title { font-weight: 700; font-size: 1.1rem; }
+        .modal-close { background: #3a3a3c; color: var(--text-main); border: none; width: 30px; height: 30px; border-radius: 50%; font-weight: bold; cursor: pointer; display:flex; align-items:center; justify-content:center; padding:0;}
+        
+        .modal-list { overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 10px; }
+        .modal-item-option { background: #2c2c2e; padding: 12px; border-radius: 10px; cursor: pointer; border: 1px solid transparent; transition: 0.2s; }
+        .modal-item-option:hover { border-color: var(--neon); background: #3a3a3c; }
+
+        .filter-bar { display: flex; gap: 8px; margin-bottom: 15px; flex-wrap: wrap; }
+        .filter-select { flex: 1; min-width: 110px; padding: 10px; background: #2c2c2e; border: 1px solid var(--border-color); color: var(--text-main); border-radius: 8px; font-size: 0.85rem; outline: none; }
+        .section-desc { font-size: 0.85rem; color: var(--text-sub); margin-bottom: 15px; line-height: 1.4; }
+        a { color: var(--neon); text-decoration: none; }
+        
+        /* 辞典詳細モーダル内のテキスト */
+        .dict-desc-text { background: #2c2c2e; padding: 15px; border-radius: 12px; font-size: 0.95rem; line-height: 1.6; color: var(--text-main); margin-top: 15px; border-left: 4px solid var(--neon); }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="app-header">
+        <div class="logo-wrapper">
+            <h1 class="logo">FULFILLMENT <span>GYM</span></h1>
+            <div class="logo-sub">STRENGTH & CONDITIONING</div>
+        </div>
+        <div class="branch-info">CHIBA BASE</div>
+        <div class="member-badge">MEMBER : ACTIVE</div>
+    </div>
+
+    <!-- ページ切り替えタブ -->
+    <div class="nav-btn-container">
+        <button class="nav-btn active" id="btn-tab-main" type="button" onclick="switchPage('main')">ワークアウト</button>
+        <button class="nav-btn" id="btn-tab-dict" type="button" onclick="switchPage('dict')">種目辞典・設定</button>
+    </div>
+
+    <!-- メインページ -->
+    <div id="page-main" class="page active">
+        <div class="card">
+            <h2 class="card-title" id="today-title">TODAY'S WORKOUT <span></span></h2>
+            <div id="exercise-list"></div>
+            <button class="btn-save" type="button" onclick="saveTodayRecord()">ワークアウトを保存</button>
+        </div>
+
+        <div class="card">
+            <div class="calendar-header">
+                <button class="calendar-btn" type="button" onclick="changeMonth(-1)">◀</button>
+                <span id="calendar-month"></span>
+                <button class="calendar-btn" type="button" onclick="changeMonth(1)">▶</button>
+            </div>
+            <div class="calendar-grid" id="calendar-days"></div>
+            <div class="legend">
+                <div class="legend-item"><div class="legend-color bg-perfect"></div>完了</div>
+                <div class="legend-item"><div class="legend-color bg-partial"></div>一部</div>
+            </div>
+            <div id="record-detail"></div>
+        </div>
+    </div>
+
+    <!-- 辞典＆設定ページ -->
+    <div id="page-dict" class="page">
+        <div class="card">
+            <h2 class="card-title">エクササイズ辞典</h2>
+            <p class="section-desc">種目をタップすると、イラストと詳しい説明を確認できます。</p>
+            
+            <div class="filter-bar">
+                <select class="filter-select" id="dict-filter-part" onchange="renderDictionary()">
+                    <option value="">すべての部位</option>
+                    <option value="胸">胸</option>
+                    <option value="背中">背中</option>
+                    <option value="肩">肩</option>
+                    <option value="腕">腕</option>
+                    <option value="腹筋・体幹">腹筋・体幹</option>
+                    <option value="下半身">下半身</option>
+                </select>
+                <select class="filter-select" id="dict-filter-intensity" onchange="renderDictionary()">
+                    <option value="">すべての強度</option>
+                    <option value="高">高</option>
+                    <option value="中">中</option>
+                    <option value="低">低</option>
+                </select>
+            </div>
+
+            <div id="dict-list-container"></div>
+        </div>
+        
+        <!-- バックアップ・復元エリア -->
+        <div class="card">
+            <h2 class="card-title">データ管理 <span>バックアップ</span></h2>
+            <p class="section-desc">機種変更や別のブラウザで開く際に記録を引き継げます。</p>
+            <button class="btn-backup" type="button" onclick="exportData()">📤 データをコピー（保存用）</button>
+            <button class="btn-backup" type="button" onclick="importData()">📥 データを貼り付け（復元用）</button>
+        </div>
+    </div>
+</div>
+
+<!-- 種目変更モーダル -->
+<div class="modal-overlay" id="exercise-modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <div class="modal-title">種目を変更する</div>
+            <button class="modal-close" type="button" onclick="closeExerciseModal()">×</button>
+        </div>
+        <div class="filter-bar" style="margin-bottom: 10px;">
+            <select class="filter-select" id="modal-filter-part" onchange="renderModalList()">
+                <option value="">すべての部位</option>
+                <option value="胸">胸</option>
+                <option value="背中">背中</option>
+                <option value="肩">肩</option>
+                <option value="腕">腕</option>
+                <option value="腹筋・体幹">腹筋・体幹</option>
+                <option value="下半身">下半身</option>
+            </select>
+        </div>
+        <div class="modal-list" id="modal-exercise-list"></div>
+    </div>
+</div>
+
+<!-- インターバルタイマーモーダル -->
+<div class="modal-overlay" id="timer-modal">
+    <div class="modal-content" style="max-width: 350px; text-align: center;">
+        <h3 style="margin-top: 0; margin-bottom: 20px; color: var(--neon); font-size: 1.3rem; letter-spacing: 1px;">REST TIMER</h3>
+        <div id="timer-options" style="display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;">
+            <button class="time-btn" type="button" onclick="startModalTimer(30)">30秒</button>
+            <button class="time-btn" type="button" onclick="startModalTimer(60)">1分</button>
+            <button class="time-btn" type="button" onclick="startModalTimer(90)">1分30秒</button>
+            <button class="time-btn" type="button" onclick="startModalTimer(120)">2分</button>
+        </div>
+        <div id="modal-timer-display" style="display: none; font-size: 4.5rem; font-weight: 800; font-variant-numeric: tabular-nums; margin: 15px 0; color: var(--neon);">00:00</div>
+        <button class="btn-reset" type="button" onclick="closeTimerModal()" style="width: 100%; margin-top: 25px;">ストップ ＆ 閉じる</button>
+    </div>
+</div>
+
+<!-- 辞典詳細（イラスト・説明）ポップアップモーダル -->
+<div class="modal-overlay" id="dict-desc-modal">
+    <div class="modal-content" style="max-width: 400px; text-align: center;">
+        <div class="modal-header" style="border-bottom: none; margin-bottom: 0; padding-bottom: 0;">
+            <div class="modal-title" id="dict-desc-title" style="font-size: 1.2rem;"></div>
+            <button class="modal-close" type="button" onclick="closeDictDescModal()">×</button>
+        </div>
+        <div id="dict-desc-icon" style="font-size: 5rem; margin: 15px 0;">🏋️‍♂️</div>
+        <div id="dict-desc-text" class="dict-desc-text" style="text-align: left;"></div>
+        <button class="btn-save" type="button" onclick="closeDictDescModal()" style="margin-top: 20px;">閉じる</button>
+    </div>
+</div>
+<script>
+    // --- ★永久保存用の共通キー名 ---
+    const PERM_RECORDS_KEY = "gym_records_main";
+    const PERM_SLOTS_KEY = "gym_slots_main";
+
+    // --- ★曜日ごとのデフォルトメニュー設定 ---
+    const defaultCustomSlots = {
+        1: ["ex_wide_pushup", "ex_narrow_pushup", "ex_kickback"],
+        2: ["ex_onehand", "ex_dumbbell_dead", "ex_curl"],
+        3: ["ex_shoulder", "ex_sidelateral", "ex_crunch"],
+        4: ["ex_goblet", "ex_lunge", "ex_plank"],
+        5: ["ex_video", "ex_seatedrow", "ex_bentover"],
+        6: ["ex_arnold", "ex_french", "ex_hammer"]
+    };
+
+    // --- ★全エクササイズ辞典（イラスト・詳細説明付き完全版） ---
+    const exercisePool = [
+        // 胸
+        { id: "ex_video", name: "胸筋：6分の腕立て動画 🎥", part: "胸", intensity: "高", rec: "1セット(6分)", icon: "📺", desc: "YouTubeの6分間腕立て伏せルーティン。大胸筋を限界まで追い込み、強烈なパンプアップを狙います。" },
+        { id: "ex_wide_pushup", name: "胸筋：ワイドプッシュアップ", part: "胸", intensity: "中", rec: "10〜15回", icon: "👐", desc: "手幅を肩幅より広く取り、大胸筋（胸の筋肉）をメインに鍛えます。深く下ろすことを意識し、胸のストレッチを感じましょう。" },
+        { id: "ex_decline_pushup", name: "胸筋：デクラインプッシュアップ", part: "胸", intensity: "高", rec: "10〜15回", icon: "🪑", desc: "足を椅子や台に乗せて行う腕立て伏せ。大胸筋の上部（鎖骨周り）に強い負荷がかかり、胸の輪郭を作ります。" },
+        { id: "ex_tube_chest", name: "胸筋：チューブチェストプレス", part: "胸", intensity: "中", rec: "15〜20回", icon: "〰️", desc: "背中にチューブを回し、前方に押し出します。最後まで押し切ることで胸の内側が強く収縮します。" },
+        
+        // 腹筋・体幹
+        { id: "ex_crunch", name: "腹筋上：クランチ", part: "腹筋・体幹", intensity: "中", rec: "15〜20回", icon: "🧘", desc: "腰を床につけたまま、おへそを覗き込むように上体を丸めます。腹直筋の上部にダイレクトに効かせます。" },
+        { id: "ex_legraise", name: "腹筋下：レッグレイズ", part: "腹筋・体幹", intensity: "中", rec: "10〜15回", icon: "🦵", desc: "仰向けで両足を揃えて上下させます。下ろす時はゆっくりと行い、反動を使わずに腹直筋下部を鍛えます。" },
+        { id: "ex_plank", name: "体幹：プランク", part: "腹筋・体幹", intensity: "中", rec: "30秒〜1分", icon: "🪵", desc: "肘とつま先で体を支え、頭からかかとまで一直線をキープします。インナーマッスルを含め体幹全体が強化されます。" },
+        { id: "ex_russian", name: "腹筋横：ロシアンツイスト(5kg)", part: "腹筋・体幹", intensity: "中", rec: "20回", icon: "🌪️", desc: "ダンベルを持ち、V字に上体を起こした状態で左右に捻ります。腹斜筋（横腹）を引き締める効果があります。" },
+        { id: "ex_bicycle", name: "腹筋全般：バイシクルクランチ", part: "腹筋・体幹", intensity: "高", rec: "左右10回ずつ", icon: "🚲", desc: "自転車を漕ぐように足を動かしながら、対角線の肘と膝を近づけます。腹筋全体に強い刺激が入る高強度種目です。" },
+        { id: "ex_mountain", name: "体幹：マウンテンクライマー", part: "腹筋・体幹", intensity: "高", rec: "30秒", icon: "🧗", desc: "腕立て伏せの姿勢から、左右の膝を交互に胸へ引き寄せます。体幹強化と同時に有酸素運動の効果も高いです。" },
+        
+        // 背中
+        { id: "ex_onehand", name: "背筋：ワンハンドロウ(5kg)", part: "背中", intensity: "中", rec: "左右各10〜15回", icon: "💪", desc: "片手でダンベルを引き上げます。腕の力ではなく、肩甲骨を寄せて背中（広背筋）で引くイメージを持つのがコツです。" },
+        { id: "ex_seatedrow", name: "背筋：チューブシーテッドロウ", part: "背中", intensity: "中", rec: "15〜20回", icon: "🚣", desc: "座って足にチューブを掛け、お腹に向かって引きます。胸を張り、肩甲骨を寄せることで背中の厚みを作ります。" },
+        { id: "ex_bentover", name: "背筋：ベントオーバーロウ", part: "背中", intensity: "高", rec: "15回", icon: "🦍", desc: "上体を45度前傾させ、ダンベルをお腹に向けて引き上げます。腰を丸めないよう、背筋を真っ直ぐに保つよう注意しましょう。" },
+        { id: "ex_superman", name: "背筋：スーパーマン", part: "背中", intensity: "低", rec: "15回", icon: "🦸", desc: "うつ伏せから両手両足を同時に持ち上げ、少しキープします。脊柱起立筋（腰回り）を鍛え、姿勢改善に役立ちます。" },
+        { id: "ex_dumbbell_dead", name: "背筋：ダンベルデッドリフト(5kg)", part: "背中", intensity: "高", rec: "10〜15回", icon: "🏋️", desc: "背筋を真っ直ぐ保ちながらダンベルをすねの辺りまで下ろし、立ち上がります。背中全体と太もも裏に効果的です。" },
+        { id: "ex_reverse_snow", name: "背筋：リバーススノーエンジェル", part: "背中", intensity: "中", rec: "15回", icon: "👼", desc: "うつ伏せで両手を広げ、床から浮かせたまま頭の上から腰へ動かします。背中全体をまんべんなく鍛えられます。" },
+        
+        // 肩
+        { id: "ex_shoulder", name: "肩全体：ショルダープレス", part: "肩", intensity: "高", rec: "10〜15回", icon: "🙌", desc: "ダンベルを肩の上から真上に押し上げます。三角筋（肩）全体を大きくし、がっしりとした肩幅を作る基本種目です。" },
+        { id: "ex_sidelateral", name: "肩横：サイドレイズ(弱)", part: "肩", intensity: "低", rec: "10〜15回", icon: "🦅", desc: "両手にダンベルを持ち、横に広げるように持ち上げます。小指側を少し高くするイメージで行うと、肩の横側に効きやすいです。" },
+        { id: "ex_sidetube", name: "肩横：サイドレイズ(チューブ)", part: "肩", intensity: "中", rec: "10〜15回", icon: "〰️", desc: "チューブを踏んで両手に持ち、横に引き上げます。ゴムの張力により、下ろす時にも負荷が抜けにくいのが特徴です。" },
+        { id: "ex_front", name: "肩前：フロントレイズ", part: "肩", intensity: "低", rec: "10〜15回", icon: "🧟", desc: "ダンベルを体の前に向かって肩の高さまで持ち上げます。三角筋前部に集中して効き、肩の立体感を作ります。" },
+        { id: "ex_arnold", name: "肩全体：アーノルドプレス(5kg)", part: "肩", intensity: "高", rec: "10〜15回", icon: "🦾", desc: "手のひらを自分に向けた状態から、手首をひねりながら頭上へ押し上げます。肩全体に複雑な刺激が入る優れた種目です。" },
+        { id: "ex_upright", name: "肩・僧帽：アップライトロウ(5kg)", part: "肩", intensity: "中", rec: "15回", icon: "🎒", desc: "ダンベルを体の近くを通しながら顎の下まで引き上げます。肩と首周り（僧帽筋）を鍛え、首のラインを逞しくします。" },
+        
+        // 腕
+        { id: "ex_curl", name: "二頭筋：アームカール", part: "腕", intensity: "中", rec: "10〜15回", icon: "💪", desc: "肘を固定してダンベルを巻き上げます。いわゆる「力こぶ」を作る代表的な種目。反動を使わないことが大切です。" },
+        { id: "ex_hammer", name: "二頭筋：ハンマーカール", part: "腕", intensity: "中", rec: "10〜15回", icon: "🔨", desc: "ダンベルを縦に持ったまま持ち上げます。腕の側面の厚みを作り、前腕（手首周り）も同時に鍛えられます。" },
+        { id: "ex_kickback", name: "三頭筋：キックバック(5kg)", part: "腕", intensity: "中", rec: "10〜15回", icon: "⛷️", desc: "上体を前傾させ、肘を固定したまま腕を後ろに伸ばし切ります。二の腕の引き締めに最適です。" },
+        { id: "ex_reverse", name: "三頭筋：リバースプッシュアップ", part: "腕", intensity: "高", rec: "10〜15回", icon: "🪑", desc: "体の後ろで椅子などに手をつき、肘を曲げ伸ばしします。三頭筋（二の腕）全体に自分の体重の強い負荷がかかります。" },
+        { id: "ex_french", name: "三頭筋：フレンチプレス(5kg)", part: "腕", intensity: "高", rec: "10〜15回", icon: "🗼", desc: "ダンベルを頭の後ろに構え、肘を支点に持ち上げます。三頭筋をしっかりストレッチさせながら鍛えられます。" },
+        { id: "ex_narrow_pushup", name: "三頭筋：ナロープッシュアップ", part: "腕", intensity: "高", rec: "10回", icon: "🙏", desc: "手幅を狭く（胸の前で三角形を作るように）して行う腕立て伏せ。大胸筋ではなく三頭筋への負荷が跳ね上がります。" },
+        
+        // 下半身
+        { id: "ex_goblet", name: "前もも：ゴブレットスクワット(5kg)", part: "下半身", intensity: "中", rec: "15回", icon: "🍷", desc: "ダンベルを胸の前に抱えて行うスクワット。重心が前になるためフォームが安定しやすく、太もも前側とお尻に効きます。" },
+        { id: "ex_lunge", name: "脚全体：ランジ(自重/5kg)", part: "下半身", intensity: "中", rec: "左右10回ずつ", icon: "🚶", desc: "片足を大きく前に踏み出し、腰を深く落とします。脚全体とバランス感覚が鍛えられ、実用的な筋力がつきます。" },
+        { id: "ex_calf", name: "ふくらはぎ：カーフレイズ", part: "下半身", intensity: "低", rec: "20回", icon: "🩰", desc: "壁などに手をつき、つま先立ちを繰り返します。ゆっくり下ろすことで、ふくらはぎの筋肉をしっかり刺激します。" }
+    ];
+    const shortLabels = ["REST", "CHST/TRI", "BACK/BI", "SHLD/ABS", "LEGS/COR", "CHST/BCK", "SHLD/ARM"];
+
+    let currentDate = new Date();
+    let currentMonth = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
+    let activeEditingSlotIndex = null;
+
+    function getFormatDate(date) {
+        return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    }
+
+    const todayStr = getFormatDate(currentDate);
+
+    function safeLoad(key, defaultData) {
+        try {
+            const data = localStorage.getItem(key);
+            return data ? JSON.parse(data) : defaultData;
+        } catch(e) {
+            console.error("Storage load error", e);
+            return defaultData;
+        }
+    }
+    
+    function safeSave(key, data) {
+        try {
+            localStorage.setItem(key, JSON.stringify(data));
+            return true;
+        } catch(e) {
+            console.error("Storage save error", e);
+            alert("データの保存に失敗しました。ブラウザの設定を確認してください。");
+            return false;
+        }
+    }
+
+    // 古いバージョン(v11〜v16)からのデータ引き継ぎ処理
+    function autoMigrateOldData() {
+        let mainRecords = safeLoad(PERM_RECORDS_KEY, {});
+        let dataMigrated = false;
+
+        for (let i = 11; i <= 16; i++) {
+            let oldRec = localStorage.getItem("workout_records_v" + i);
+            if (oldRec) {
+                try {
+                    let parsed = JSON.parse(oldRec);
+                    mainRecords = { ...mainRecords, ...parsed };
+                    dataMigrated = true;
+                } catch(e) {}
+            }
+        }
+        if (dataMigrated) {
+            safeSave(PERM_RECORDS_KEY, mainRecords);
+        }
+
+        let oldSlots = localStorage.getItem("workout_custom_slots_v16") || localStorage.getItem("workout_custom_slots_v15");
+        if (oldSlots && !localStorage.getItem(PERM_SLOTS_KEY)) {
+           try {
+               safeSave(PERM_SLOTS_KEY, JSON.parse(oldSlots));
+           } catch(e){}
+        }
+    }
+
+    function exportData() {
+        const data = {
+            records: safeLoad(PERM_RECORDS_KEY, {}),
+            slots: safeLoad(PERM_SLOTS_KEY, defaultCustomSlots)
+        };
+        const str = JSON.stringify(data);
+        prompt("以下の文字をすべてコピーし、メモ帳やメールなどに保存してください:", str);
+    }
+
+    function importData() {
+        const str = prompt("保存しておいたバックアップ文字を貼り付けてください:");
+        if (!str) return;
+        try {
+            const data = JSON.parse(str);
+            if (data.records) safeSave(PERM_RECORDS_KEY, data.records);
+            if (data.slots) safeSave(PERM_SLOTS_KEY, data.slots);
+            alert("データの復元が完了しました！");
+            location.reload();
+        } catch(e) {
+            alert("エラー：正しいバックアップデータではありません。");
+        }
+    }
+
+    function switchPage(pageId) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        
+        if (pageId === 'main') {
+            document.getElementById('page-main').classList.add('active');
+            document.getElementById('btn-tab-main').classList.add('active');
+            renderTodayMenu();
+        } else if (pageId === 'dict') {
+            document.getElementById('page-dict').classList.add('active');
+            document.getElementById('btn-tab-dict').classList.add('active');
+            renderDictionary();
+        }
+    }
+
+    function getWeeklyMenu() {
+        const slots = safeLoad(PERM_SLOTS_KEY, defaultCustomSlots);
+        let menu = [];
+        for (let d = 0; d <= 6; d++) {
+            if (d === 0) {
+                menu.push({ title: "日曜：完全休養", exercises: [] });
+            } else {
+                const itemIds = slots[d] || [];
+                const dayItems = itemIds.map(id => {
+                    const found = exercisePool.find(ex => ex.id === id);
+                    return found ? found.name : "トレーニング種目";
+                });
+                let titleDesc = "";
+                if (d === 1) titleDesc = "月曜：胸 ＆ 三頭筋";
+                if (d === 2) titleDesc = "火曜：背中 ＆ 二頭筋";
+                if (d === 3) titleDesc = "水曜：肩 ＆ 腹筋";
+                if (d === 4) titleDesc = "木曜：下半身 ＆ 体幹";
+                if (d === 5) titleDesc = "金曜：胸 ＆ 背中";
+                if (d === 6) titleDesc = "土曜：肩 ＆ 腕";
+                menu.push({ title: titleDesc, exercises: dayItems });
+            }
+        }
+        return menu;
+    }
+
+    function toggleSet(exId, setNum) {
+        const label = document.getElementById(`label-${exId}-${setNum}`);
+        const input = document.getElementById(`chk-${exId}-${setNum}`);
+        if (input.checked) {
+            label.classList.add('completed');
+            openTimerModal(); 
+        } else {
+            label.classList.remove('completed');
+        }
+    }
+
+    function renderTodayMenu() {
+        const weeklyMenu = getWeeklyMenu();
+        const dayOfWeek = currentDate.getDay();
+        const menu = weeklyMenu[dayOfWeek];
+        const titleElement = document.getElementById("today-title");
+        
+        titleElement.innerHTML = `TODAY'S WORKOUT <span>${todayStr}</span>`;
+        
+        const listDiv = document.getElementById("exercise-list");
+        listDiv.innerHTML = "";
+        
+        const records = safeLoad(PERM_RECORDS_KEY, {});
+        const todayRecord = records[todayStr] || { exercises: {} };
+
+        if (menu.exercises.length === 0) {
+            listDiv.innerHTML = "<p style='text-align:center; color:var(--neon); font-weight:600; padding: 15px;'>REST DAY<br><span style='font-size:0.8rem; color:var(--text-sub);'>ゆっくり体をリカバリーさせましょう</span></p>";
+            return;
+        }
+
+        let html = "";
+        menu.exercises.forEach((exName, index) => {
+            const exId = `ex-${index}`;
+            const exData = todayRecord.exercises[exId] || { sets: [], reps: {} };
+            
+            html += `<div class="exercise-item">
+                <div class="exercise-header-row">
+                    <div class="exercise-name">`;
+            if (exName.includes("腕立て動画")) {
+                html += `<a href="https://youtu.be/Rbnz2YMo8TQ" target="_blank">${exName}</a>`;
+            } else {
+                html += exName;
+            }
+            html += `</div>
+                    <button class="change-item-btn" type="button" onclick="openExerciseModal(${index})">変更</button>
+                </div>
+                <div class="sets-container">`;
+            
+            for (let i = 1; i <= 3; i++) {
+                const isChecked = exData.sets.includes(i);
+                const bgClass = isChecked ? "completed" : "";
+                const checkedAttr = isChecked ? "checked" : "";
+                
+                const isTime = exName.includes("プランク") || exName.includes("マウンテンクライマー");
+                const unit = isTime ? "sec" : (exName.includes("動画") ? "set" : "reps");
+                const defaultReps = isTime ? 30 : 15;
+                const savedReps = exData.reps[i] || defaultReps;
+                
+                html += `<div class="set-row">
+                    <label class="set-checkbox ${bgClass}" id="label-${exId}-${i}">
+                        <input type="checkbox" id="chk-${exId}-${i}" onchange="toggleSet('${exId}', ${i})" ${checkedAttr}> SET ${i}
+                    </label>
+                    <select class="reps-select" id="reps-${exId}-${i}">`;
+                
+                for (let r = 1; r <= 60; r++) {
+                    const selected = (r == savedReps) ? "selected" : "";
+                    html += `<option value="${r}" ${selected}>${r} ${unit}</option>`;
+                }
+                
+                html += `</select></div>`;
+            }
+            html += `</div></div>`;
+        });
+        listDiv.innerHTML = html;
+    }
+
+    function openExerciseModal(index) {
+        activeEditingSlotIndex = index;
+        document.getElementById("modal-filter-part").value = "";
+        renderModalList();
+        document.getElementById("exercise-modal").style.display = "flex";
+    }
+
+    function closeExerciseModal() {
+        document.getElementById("exercise-modal").style.display = "none";
+        activeEditingSlotIndex = null;
+    }
+
+    function renderModalList() {
+        const partFilter = document.getElementById("modal-filter-part").value;
+        const listContainer = document.getElementById("modal-exercise-list");
+        listContainer.innerHTML = "";
+
+        const filtered = exercisePool.filter(ex => partFilter === "" || ex.part === partFilter);
+
+        filtered.forEach(ex => {
+            const div = document.createElement("div");
+            div.className = "modal-item-option";
+            div.innerHTML = `<div style="font-weight:700; margin-bottom:4px;">${ex.name}</div>
+                             <div style="font-size:0.75rem; color:var(--text-sub);">部位: ${ex.part} | 強度: ${ex.intensity} | 推奨: ${ex.rec}</div>`;
+            div.onclick = function() { selectNewExercise(ex.id); };
+            listContainer.appendChild(div);
+        });
+    }
+
+    function selectNewExercise(newExId) {
+        if (activeEditingSlotIndex === null) return;
+        const dayOfWeek = currentDate.getDay();
+        let slots = safeLoad(PERM_SLOTS_KEY, defaultCustomSlots);
+        
+        if (!slots[dayOfWeek]) {
+            slots[dayOfWeek] = ["ex_wide_pushup", "ex_narrow_pushup", "ex_kickback"];
+        }
+        
+        slots[dayOfWeek][activeEditingSlotIndex] = newExId;
+        
+        if(safeSave(PERM_SLOTS_KEY, slots)) {
+            closeExerciseModal();
+            renderTodayMenu();
+        }
+    }
+
+    let modalTimerId = null;
+    let modalTimeLeft = 0;
+
+    function openTimerModal() {
+        document.getElementById("timer-modal").style.display = "flex";
+        document.getElementById("timer-options").style.display = "flex";
+        document.getElementById("modal-timer-display").style.display = "none";
+        if (modalTimerId) clearInterval(modalTimerId);
+    }
+
+    function startModalTimer(seconds) {
+        modalTimeLeft = seconds;
+        document.getElementById("timer-options").style.display = "none";
+        const display = document.getElementById("modal-timer-display");
+        display.style.display = "block";
+        display.textContent = formatTime(modalTimeLeft);
+
+        if (modalTimerId) clearInterval(modalTimerId);
+        
+        modalTimerId = setInterval(() => {
+            modalTimeLeft--;
+            if (modalTimeLeft > 0) {
+                display.textContent = formatTime(modalTimeLeft);
+            } else {
+                clearInterval(modalTimerId);
+                modalTimerId = null;
+                alert("インターバル終了！次のセットへ！");
+                closeTimerModal(); 
+            }
+        }, 1000);
+    }
+
+    function closeTimerModal() {
+        if (modalTimerId) clearInterval(modalTimerId);
+        modalTimerId = null;
+        document.getElementById("timer-modal").style.display = "none";
+    }
+
+    function formatTime(sec) {
+        return `${Math.floor(sec / 60).toString().padStart(2, '0')}:${(sec % 60).toString().padStart(2, '0')}`;
+    }
+
+    // 辞典詳細モーダルを開く
+    function openDictDescModal(id) {
+        const ex = exercisePool.find(e => e.id === id);
+        if (!ex) return;
+        document.getElementById("dict-desc-title").textContent = ex.name;
+        document.getElementById("dict-desc-icon").textContent = ex.icon;
+        document.getElementById("dict-desc-text").textContent = ex.desc;
+        document.getElementById("dict-desc-modal").style.display = "flex";
+    }
+
+    function closeDictDescModal() {
+        document.getElementById("dict-desc-modal").style.display = "none";
+    }
+
+    function renderDictionary() {
+        const partFilter = document.getElementById("dict-filter-part").value;
+        const intensityFilter = document.getElementById("dict-filter-intensity").value;
+        const container = document.getElementById("dict-list-container");
+        container.innerHTML = "";
+
+        const filtered = exercisePool.filter(ex => {
+            let matchPart = partFilter === "" || ex.part === partFilter;
+            let matchIntensity = intensityFilter === "" || ex.intensity === intensityFilter;
+            return matchPart && matchIntensity;
+        });
+
+        if (filtered.length === 0) {
+            container.innerHTML = `<p style="text-align:center; color:var(--text-sub);">該当する種目が見つかりません</p>`;
+            return;
+        }
+
+        filtered.forEach(ex => {
+            const card = document.createElement("div");
+            card.className = "dict-card";
+            card.onclick = () => openDictDescModal(ex.id);
+            card.innerHTML = `
+                <div class="dict-header">
+                    <span class="dict-name"><span class="dict-icon">${ex.icon}</span> ${ex.name}</span>
+                    <span class="dict-tag">${ex.part}</span>
+                </div>
+                <div class="dict-info">
+                    <span>強度: <b>${ex.intensity}</b></span>
+                    <span>推奨: <b>${ex.rec}</b></span>
+                </div>
+            `;
+            container.appendChild(card);
+        });
+    }
+
+    function saveTodayRecord() {
+        const weeklyMenu = getWeeklyMenu();
+        const dayOfWeek = currentDate.getDay();
+        const menu = weeklyMenu[dayOfWeek];
+        
+        if (menu.exercises.length === 0) {
+            alert("本日は休養日です！");
+            return;
+        }
+
+        let recordData = { exercises: {}, totalSets: 0, completedSets: 0 };
+
+        menu.exercises.forEach((exName, index) => {
+            const exId = `ex-${index}`;
+            let exData = { name: exName, sets: [], reps: {} };
+            
+            for (let i = 1; i <= 3; i++) {
+                recordData.totalSets++;
+                const chk = document.getElementById(`chk-${exId}-${i}`);
+                if (chk && chk.checked) {
+                    exData.sets.push(i);
+                    const repsVal = document.getElementById(`reps-${exId}-${i}`).value;
+                    exData.reps[i] = repsVal;
+                    recordData.completedSets++;
+                }
+            }
+            recordData.exercises[exId] = exData;
+        });
+
+        const records = safeLoad(PERM_RECORDS_KEY, {});
+        records[todayStr] = recordData;
+        
+        if(safeSave(PERM_RECORDS_KEY, records)) {
+            alert(`保存しました！\n実績: ${recordData.completedSets} / ${recordData.totalSets} セット`);
+            renderCalendar(); 
+        }
+    }
+
+    function renderCalendar() {
+        const year = currentMonth.getFullYear();
+        const month = currentMonth.getMonth();
+        const monthNames = ["1月", "2月", "3月", "4月", "5月", "6月", "7月", "8月", "9月", "10月", "11月", "12月"];
+        document.getElementById("calendar-month").textContent = `${year}年 ${monthNames[month]}`;
+
+        const firstDay = new Date(year, month, 1).getDay();
+        const lastDate = new Date(year, month + 1, 0).getDate();
+        const grid = document.getElementById("calendar-days");
+        grid.innerHTML = "";
+
+        const days = ["日", "月", "火", "水", "木", "金", "土"];
+        days.forEach(d => {
+            grid.innerHTML += `<div class="cal-day-name">${d}</div>`;
+        });
+
+        for (let i = 0; i < firstDay; i++) {
+            grid.innerHTML += `<div class="cal-day empty"></div>`;
+        }
+
+        const records = safeLoad(PERM_RECORDS_KEY, {});
+
+        for (let i = 1; i <= lastDate; i++) {
+            const dateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(i).padStart(2, '0')}`;
+            let statusClass = "";
+            
+            if (records[dateStr]) {
+                const total = records[dateStr].totalSets || 0;
+                const comp = records[dateStr].completedSets || 0;
+                
+                if (total > 0 && comp === total) {
+                    statusClass = "has-record-perfect";
+                } else if (comp > 0) {
+                    statusClass = "has-record-partial";
+                }
+            }
+            
+            const isToday = dateStr === todayStr ? "today" : "";
+            const dow = new Date(year, month, i).getDay();
+            const labelStr = shortLabels[dow];
+            
+            const dayDiv = document.createElement('div');
+            dayDiv.className = `cal-day ${statusClass} ${isToday}`;
+            dayDiv.innerHTML = `<div class="cal-date">${i}</div><div class="cal-label">${labelStr}</div>`;
+            dayDiv.onclick = function() { showRecordDetail(dateStr); };
+            grid.appendChild(dayDiv);
+        }
+    }
+
+    function changeMonth(diff) {
+        currentMonth.setMonth(currentMonth.getMonth() + diff);
+        renderCalendar();
+        document.getElementById("record-detail").style.display = "none";
+    }
+
+    function showRecordDetail(dateStr) {
+        const records = safeLoad(PERM_RECORDS_KEY, {});
+        const detailDiv = document.getElementById("record-detail");
+        
+        if (!records[dateStr] || records[dateStr].completedSets === 0) {
+            const parts = dateStr.split('-');
+            const dow = new Date(parts[0], parts[1]-1, parts[2]).getDay();
+            const weeklyMenu = getWeeklyMenu();
+            const menuTitle = weeklyMenu[dow].title;
+            
+            detailDiv.style.display = "block";
+            detailDiv.innerHTML = `<b style="color:var(--neon);">${dateStr}</b><br><span style="color:var(--text-sub);">予定：${menuTitle}<br>記録はありません。</span>`;
+            return;
+        }
+
+        const data = records[dateStr].exercises;
+        let html = `<b style="color:var(--neon); font-size:1rem; letter-spacing:0.5px;">${dateStr} の記録</b><hr style="border:0; border-top:1px solid var(--border-color); margin:10px 0;"><ul style="padding-left:20px; margin:0; line-height:1.6;">`;
+        
+        Object.keys(data).forEach(exId => {
+            const exData = data[exId];
+            if (exData.sets.length > 0) {
+                const isTime = exData.name.includes("プランク") || exData.name.includes("マウンテンクライマー");
+                const unit = isTime ? "秒" : "回";
+                
+                let details = [];
+                for(let i = 1; i <= 3; i++) {
+                    if(exData.sets.includes(i)) {
+                        details.push(`S${i}:${exData.reps[i]}${unit}`);
+                    }
+                }
+                html += `<li><b style="color:var(--text-main);">${exData.name}</b><br><span style="color:var(--neon); font-size:0.85rem;">${details.join(" / ")}</span></li>`;
+            } else {
+                html += `<li><span style="color:#555;">${exData.name} : 未実施</span></li>`;
+            }
+        });
+        
+        html += `</ul>`;
+        detailDiv.innerHTML = html;
+        detailDiv.style.display = "block";
+    }
+
+    // 初期化処理
+    window.onload = function() {
+        autoMigrateOldData();
+        renderTodayMenu();
+        renderCalendar();
+        renderDictionary();
+    };
+</script>
+</body>
+</html>
